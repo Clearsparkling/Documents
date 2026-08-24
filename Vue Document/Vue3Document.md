@@ -193,6 +193,52 @@ Props接收数据时，本身是双向响应式的，但Vue的响应式系统防
 
 ```
 
+#### 关于Emits使用次数少，常忘逻辑，特别文档
+
+子组件中定义
+
+`son.vue`
+
+```vue
+<script setup>
+  	const emit = definedEmits([
+      'functionName'
+    ])
+    
+    // 如搭配TS使用
+    const emit = definedEmits<{
+      functionName: [key:type]
+    }>()
+    
+    const useEmitToParents = (value) => {
+      emit('functionName',value)
+    }
+</script>
+```
+
+`parents`
+
+```vue
+<template>
+		<son 
+    	@functionName="parentFunction"
+    ></son>
+</template>
+<script>
+		import son from '@/components/son.vue'
+  	
+  	function parentFunction(value){
+      console.log(value)
+    }
+  	
+</script>
+
+```
+
+##### 数据走向
+
+在son组件中调用useEmitToParents方法将参数传递给该方法 ==> 在方法内调用emit并将对应的emit选项 ==> 在parents的son模板中使用@+emit选项=父组件中定义的接收方法来接收子组件传递的数据。
+
 #### Emits单向数据流
 
 **Props/Emits在传递给组件后，都是只读的，接受数据的组件无法更改发送组件内的数据，只不过导致此问题的原因不同**

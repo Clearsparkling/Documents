@@ -355,3 +355,52 @@ const throttle = (fn: function,t: number) => {
 }
 ```
 
+## Base64
+
+### 解码
+
+在浏览器环境对Base64进行解码
+
+```javascript
+const base64Decoder = (str) => {
+  	// 将base64字符串转换为Uint8数组
+  	// fromBase64()这个静态方法在25年才得以被全面支持，如需要考虑兼容性问题，请换用以下方法
+  	const uint8arr = Uint8Array.fromBase64(str)
+    
+    // 将Base64转换为原始字节
+    const binary = atob(str)
+    const bytes = new Uint8Array(binary.length)
+    // 将原始字节转换为UTF-8编码的数组
+    for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i)
+    }
+    // 将转换完的Uint8数组，转换为正常文本
+    return new TextDecoder().decode(bytes)
+  
+    
+    // 文本解码器，将特定的文本编码转换为字符串
+    return new TextDecoder().decode(uint8arr)
+  
+  	// 合并为一句
+  	return new TextDecoder().decode(Uint8Array.fromBase64(str))
+}
+```
+
+### 编码
+
+```javascript
+const base64Encoder = (str) => {
+  	// 将字符串转换为UTF-8格式的buffer数组,再将Uint8Array转换为Base64编码
+  	// toBase64该静态方法同上也是在25年才被全面支持，如需考虑兼容性问题，请换用以下方法
+  	return new Uint8Array(new TextEncoder().encode(str)).toBase64()
+  
+  	// 将字符串转换为utf-8buffer
+  	const byte = new TextEncoder().encode(like)
+    // 将buffer转换为原始字节
+		let uint8a = ''
+		byte.forEach((b) => {
+    		uint8a += String.fromCharCode(b)
+		})
+  	// 转换为base64字符串
+		const base64 = btoa(uint8a)
+}

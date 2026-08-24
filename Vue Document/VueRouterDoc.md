@@ -33,3 +33,25 @@ location / {
 ```
 
 添加到Nginx的配置文件的Server内即可
+
+## 导航守卫
+
+使用`router.beforeEach()`注册一个全局前置守卫
+
+每个守卫方法接受两个参数
+
+`to`:即将要进入的目标
+
+`from`:当前导航正要离开的路由
+
+```typescript
+const router = createRouter()
+
+router.beforeEach(async (to,from) => {
+  // 允许跳转 return true / undefined
+  // 取消当前导航 return false
+  // 导航到指定路由 使用方法同router.push()
+  // return {name:'???'/path:'/???'}
+})
+```
+
