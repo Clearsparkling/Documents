@@ -1,5 +1,104 @@
 # Vue3 Document
 
+## 响应式
+
+### `ref()`
+
+Vue文档中推荐在CompositionApi使用ref()来定义响应式状态
+
+```vue
+<script setup>
+	import { ref } from 'vue'
+
+	const count = ref(0)
+  
+  // 使用.value来获取
+  console.log(count.value)
+</script>
+<template>
+
+	// 在模板中使用可以省略.value,vue会自动解构
+	<div>
+    {{ count }}
+  </div>
+</template>
+```
+
+#### 为`ref()`标注类型 TS
+
+```vue
+<script setup>
+	import { ref, type Ref } from 'vue'
+  
+  const count = ref: Ref<number | null>(0)
+</script>
+```
+
+#### DOM更新时机
+
+当你修改了响应式状态，对应的DOM会被自动更新，但DOM更新并不是同步的，Vue会在nextTick更新周期中缓冲所有状态的修改，然后只更新一次。
+
+需要等待DOM更新完后再执行的额外代码，可以使用`nextTick()`
+
+```vue
+<script>
+	import { nextTick } from 'vue'
+  
+  async function increment (){
+    count.value++ 
+    await nextTick()
+    // 此时的DOM已经更新
+  }
+</script>
+```
+
+### `reactive()`
+
+另一种声明响应式状态的方式，使用`reactive()`使对象本身具有响应性
+
+使用reactive常用来代理对象、数组等集合类型，它并不能代理如string、number这样的原始类型
+
+```vue
+<script setup>
+  import { reactive } form 'vue'
+  
+	const state = reactive({
+    count: 0
+  })
+  
+  console.log(state.count)
+  
+  // reactive()是返回一个原始对象的代理，它与原始对象是不相等的
+  const raw = {}
+  const proxy = reactive(raw)
+  console.log(raw === proxy) // false
+  
+</script>
+```
+
+#### 从reactive中结构且不丢失响应式
+
+我们用es6的解构语法对reactive代理的对象进行解构，里面的值会丢失响应式，但如何在不丢失响应式的同时解构对象呢？
+
+```vue
+<script setup>
+import { reactive, toRef, toRefs }	from 'vue'
+  
+const state = reactive({
+  count: 1,
+  num: 2
+})
+
+const { count } = state // 丢失响应式
+
+const countRef = toRef(state, 'count') // 此时更改countRef时，state.count会同时变化，反之毅然
+
+// 多个数据同时解构可使用toRefs
+const { count, num } = toRefs(state)
+
+</script>
+```
+
 ## 组件传参
 
 ### Props
@@ -193,6 +292,52 @@ Props接收数据时，本身是双向响应式的，但Vue的响应式系统防
 
 ```
 
+#### 关于Emits使用次数少，常忘逻辑，特别文档
+
+子组件中定义
+
+`son.vue`
+
+```vue
+<script setup>
+  	const emit = definedEmits([
+      'functionName'
+    ])
+    
+    // 如搭配TS使用
+    const emit = definedEmits<{
+      functionName: [key:type]
+    }>()
+    
+    const useEmitToParents = (value) => {
+      emit('functionName',value)
+    }
+</script>
+```
+
+`parents`
+
+```vue
+<template>
+		<son 
+    	@functionName="parentFunction"
+    ></son>
+</template>
+<script>
+		import son from '@/components/son.vue'
+  	
+  	function parentFunction(value){
+      console.log(value)
+    }
+  	
+</script>
+
+```
+
+##### 数据走向
+
+在son组件中调用useEmitToParents方法将参数传递给该方法 ==> 在方法内调用emit并将对应的emit选项 ==> 在parents的son模板中使用@+emit选项=父组件中定义的接收方法来接收子组件传递的数据。
+
 #### Emits单向数据流
 
 **Props/Emits在传递给组件后，都是只读的，接受数据的组件无法更改发送组件内的数据，只不过导致此问题的原因不同**
@@ -345,4 +490,68 @@ const el = ref<HTMLElement | null>(null)
 ```
 
 
+
+## Composition API
+
+### Hooks
+
+Hooks给了开发者一种全新的具有状态的逻辑函数封装的方法，Hooks，或者称之为组合式函数，是Vue3组合式API提供的一种新的逻辑复用方案。允许开发者在函数式组件中完成生命周期，状态管理，逻辑复用能几乎全部组件的开发工作，Vue3中的Hooks结合了Vue的响应式系统，成为了一种强大的状态逻辑封装与复用机制
+
+#### Hooks命名规范
+
+约定俗成的将Hooks的命名为`use`开头，放置在`hooks`文件夹下
+
+#### 如何定义一个Hooks
+
+```javascript
+import { ref } from 'vue'
+
+export function useHooksShowcase() {
+    const value = ref(0)
+
+    function changeValue() {
+        value.value += 1
+    }
+
+    return { value, changeValue }
+}
+```
+
+#### 如何使用Hooks
+
+```javascript
+import { useGithubFlatList } from '@/hooks/useGithubFlatList';
+
+const { data, loading, error, fetchFlatList } = useGithubFlatList()
+```
+
+#### Tips
+
+在hooks中如有，需要复用的公共函数、ts类型，可以将公共函数和ts类型单独导出。
+
+```typescript
+import { ref } from 'vue'
+
+// 将需要复用的类型导出
+export type TypeScriptType = {
+  content: string
+}
+
+// 将需要复用的函数导出
+export function reusefn (){
+  return
+}
+
+// 我们将hooks以use开头命名
+export function useTemplate() {
+  const result = ref(null)
+  
+  function chengResult() {
+		result.value = 1
+  }
+  
+  // hooks中返回的ref数据是具有响应式的
+  return { result, changeResult }
+}
+```
 
