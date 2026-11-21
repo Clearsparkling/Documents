@@ -1,13 +1,13 @@
 ### 查看Vite当前的生产环境
 
 ``` javascript
-import.mate.env.MODE 
+import.mata.env.MODE 
 // development / production
 
-import.mate.env.DEV
+import.mata.env.DEV
 // true / false
 
-import.mate.env.PROD
+import.mata.env.PROD
 // true / false
 ```
 

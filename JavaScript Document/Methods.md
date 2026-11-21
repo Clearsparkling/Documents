@@ -106,7 +106,7 @@ str.trimEnd()
  * @returns string
  */
 str.replace(匹配项,替换值)
-str.replace(/a/,"****")//替换全部的a
+str.replace(/a/g,"****")//替换全部的a
 
 /**
  * 分割字符串 转换为数组
@@ -161,7 +161,7 @@ arr.splice(start, deleteCount,items)
  * 同splice 但此方法不会改变原数组，而是创建一个修改后的数组作为返回值
  * 如果原数组是稀疏的，在新数组中空槽会被替换为undefined
  */
-arr.toSplice(start, deleteCount, items)
+arr.toSpliced(start, deleteCount, items)
 
 
 /**
