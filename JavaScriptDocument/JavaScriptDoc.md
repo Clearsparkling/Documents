@@ -2,6 +2,33 @@
 
 ## 函数
 
+### LazyFunction
+
+在前端中常见的判断当前浏览器环境是否支持当前API，或者当前页面是否符合某些条件，来影响后续的处理方式。
+
+但是方法会被频繁的调用，每次对条件进行判断是非常损耗性能的，所以我们通常使用LazyFunction来减少判断的次数。
+
+拿是否支持API来举例，当前浏览器的环境不会一会支持某个API又一会不支持，所以我们可以在一次判断完之后将此方法直接改写成支持该API的写法。
+
+##### Example
+
+```typescript
+let lazyFunction = () => {
+  if (typeof globalThis.Temporal.Now.instant === 'function') {
+    lazyFunction = () => {
+      console.log('------ Temporal ------')
+      console.log(Temporal.Now.instant().epochMilliseconds)
+    }
+  } else {
+    lazyFunction = () => {
+      console.log('------ Date ------')
+      console.log(Date.now())
+    }
+  }
+  lazyFunction()
+}
+```
+
 ### 参数
 
 #### 动态参数
