@@ -1,3 +1,7 @@
+---
+JavaScript
+---
+
 # 	JavaScript
 
 ## 函数
