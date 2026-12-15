@@ -237,6 +237,24 @@ request.interceptors.response.use({
 })
 ```
 
+### Microsoft fetch event source 
+
+```typescript
+import { fetchEventSource } from '@microsoft/fetch-event-source'
+
+fetchEventSource('url',{
+	method:"",
+    headers: {
+		'Content-Type': "application/json"    
+	},
+    openWhenHidden: true, // default false 默认当页面在后台时停止请求
+    body: JSON.stringify({}),
+    onopen: async (resp) => {},
+    onerror: (error) => {},
+    onmessage: async (event) => {}
+})
+```
+
 
 
 
